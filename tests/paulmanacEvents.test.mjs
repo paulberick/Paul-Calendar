@@ -1,6 +1,8 @@
 // Run: node tests/paulmanacEvents.test.mjs
 // The dashboard's five upcoming events must always include the next
 // solar event (solstice, equinox, or solar eclipse), in date order.
+// Same-night conjunctions that share a body are one card; the list
+// is then refilled to five.
 import { getPaulDate } from "../engine/calendarEngine.js";
 
 let failures = 0;
@@ -57,15 +59,28 @@ function assertHasSolar(label, events, date, titlePart) {
 const nov25 = listOn(2026, 10, 25);
 eq("Nov 25 2026 length", nov25.length, 5);
 deepEq("Nov 25 2026 list", titles(nov25), [
-    "2026-11-30 Moon meets Mars",
-    "2026-11-30 Moon meets Jupiter",
     "2026-11-30 Triple: Jupiter + Mars + Moon",
     "2026-12-05 Moon meets Venus",
+    "2026-12-14 Geminids",
+    "2026-12-18 Moon meets Saturn",
     "2026-12-21 Winter Solstice",
 ]);
 assertChronological("Nov 25 2026", nov25);
-eq("Nov 25 2026 has no Geminids (dropped 5th)", nov25.some(e => /geminids/i.test(e.title)), false);
+eq("Nov 25 2026 has no pair duplicates of the Nov 30 triple",
+    nov25.filter(e => /Moon meets (Mars|Jupiter)/i.test(e.title)).length, 0);
 eq("Nov 25 2026 solstice not duplicated", nov25.filter(e => /winter solstice/i.test(e.title)).length, 1);
+
+// Today (Nov 29, 2026): same gathering, countdown should not list three cards.
+const nov29 = listOn(2026, 10, 29);
+deepEq("Nov 29 2026 list", titles(nov29), [
+    "2026-11-30 Triple: Jupiter + Mars + Moon",
+    "2026-12-05 Moon meets Venus",
+    "2026-12-14 Geminids",
+    "2026-12-18 Moon meets Saturn",
+    "2026-12-21 Winter Solstice",
+]);
+eq("Nov 29 2026 one card for the Nov 30 gathering",
+    nov29.filter(e => e.date === "2026-11-30").length, 1);
 
 // On the solstice itself it still appears, once, as the first item.
 const dec21 = listOn(2026, 11, 21);
@@ -80,8 +95,8 @@ eq("Dec 22 2026 length", dec22.length, 5);
 deepEq("Dec 22 2026 list", titles(dec22), [
     "2026-12-23 Spirit Moon",
     "2026-12-27 Moon meets Jupiter",
-    "2026-12-28 Moon meets Mars",
     "2026-12-28 Triple: Jupiter + Mars + Moon",
+    "2027-01-03 Quadrantids",
     "2027-02-06 annular Solar Eclipse",
 ]);
 assertHasSolar("Dec 22 2026", dec22, "2027-02-06", "Solar Eclipse");

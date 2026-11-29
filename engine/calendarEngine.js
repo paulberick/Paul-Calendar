@@ -28,6 +28,9 @@ from "./solarEvents.js";
 
 import { DATABASE } from "./calendarDatabase.js";
 
+import { consolidateConjunctions }
+from "./conjunctionGroups.js";
+
 import {
 
     DAYS_IN_YEAR,
@@ -612,8 +615,16 @@ function getPaulmanac(currentDate, solarYear){
 
     );
 
-    const nextSolar = events.find(isSolarEvent);
-    const top = events.slice(0,5);
+    // Same-night conjunctions that share a body become one card,
+    // then the list is refilled so we still show five events.
+    const consolidated = consolidateConjunctions(events);
+    consolidated.sort(
+        (a,b)=>
+            parseLocalDay(a.date) - parseLocalDay(b.date)
+    );
+
+    const nextSolar = consolidated.find(isSolarEvent);
+    const top = consolidated.slice(0,5);
 
     if(!nextSolar) return top;
 

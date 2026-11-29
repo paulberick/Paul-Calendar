@@ -9,10 +9,9 @@
 //   "Jupiter, Mars, and the Moon are lighting up the sky."
 //==========================================================
 
-const KNOWN_BODIES = [
-    "Sun", "Moon", "Mercury", "Venus",
-    "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"
-];
+import { extractBodies, isConjunction } from "./conjunctionGroups.js";
+
+export { extractBodies, isConjunction };
 
 // Display order: bright planets first, the Moon last reads best
 const BODY_ORDER = [
@@ -29,23 +28,6 @@ export function formatList(items) {
     if (items.length === 1) return items[0];
     if (items.length === 2) return `${items[0]} and ${items[1]}`;
     return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-}
-
-export function extractBodies(title) {
-    const found = [];
-    for (const body of KNOWN_BODIES) {
-        if (new RegExp(`\\b${body}\\b`, "i").test(String(title ?? ""))) {
-            found.push(body);
-        }
-    }
-    return found;
-}
-
-function isConjunction(event) {
-    if (event.type === "conjunction") return true;
-    const title = String(event.title ?? "");
-    return extractBodies(title).length >= 2 ||
-        /\bmeets\b|\+|\bwith\b|^Triple:/i.test(title);
 }
 
 // "2026-10-05" → local midnight (new Date("2026-10-05") is UTC,
