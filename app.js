@@ -81,7 +81,12 @@ function formatCountdown(targetDate){
     const today = new Date(currentDate);
     today.setHours(0,0,0,0);
 
-    const target = new Date(targetDate);
+    // "YYYY-MM-DD" is a local calendar day; new Date("2026-11-30")
+    // is UTC midnight, which is the previous evening in the Americas
+    // and made "Tonight" appear a day early.
+    const target = /^\d{4}-\d{2}-\d{2}$/.test(targetDate)
+        ? new Date(...targetDate.split("-").map((n, i) => i === 1 ? n - 1 : +n))
+        : new Date(targetDate);
     target.setHours(0,0,0,0);
 
     const days = Math.round(
