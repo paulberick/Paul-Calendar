@@ -1465,3 +1465,34 @@ WOO — PERSONAL PROFILE
     color:#7f8fab;
     margin-top:2px;
 }
+
+/*==================================================
+WOO — TAROT FACE AND REVERSALS
+==================================================*/
+
+.wooTarotFace{
+    display:flex;
+    justify-content:center;
+    margin:2px 0 10px;
+    transition:transform .6s ease;
+}
+
+.wooTarotFace.is-reversed{
+    transform:rotate(180deg);
+}
+
+@media (prefers-reduced-motion:reduce){
+    .wooTarotFace{
+        transition:none;
+    }
+}
+
+.wooReversed{
+    display:inline-block;
+    font-size:0.78rem;
+    font-weight:500;
+    font-style:italic;
+    letter-spacing:.04em;
+    color:#e7c9d3;
+    vertical-align:middle;
+}

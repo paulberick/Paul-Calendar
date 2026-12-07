@@ -3,13 +3,17 @@
 //
 // Concealed until tapped. The first tap asks for birth details
 // (kept on this device only); later taps reveal a personal
-// reading. Reveal persists for the current 8-hour tarot block.
+// reading. Each device draws its own random tarot card (50/50
+// reversed) when the card is revealed; the draw, and the open
+// state, last until 8 hours pass or local midnight, whichever
+// comes first.
 //==========================================================
 
-import { getTarotBlock } from "../engine/wooReading.js";
+import { TAROT_COUNT } from "../engine/wooReading.js";
 import { buildPersonalReading } from "../engine/personalReading.js";
+import { createDraw, isDrawActive } from "../engine/wooDraw.js";
 
-const REVEAL_KEY = "paulCalendar.wooRevealed";
+const DRAW_KEY = "paulCalendar.wooDraw";
 const PROFILE_KEY = "paulCalendar.wooProfile";
 const CITY_URL = `${import.meta.env.BASE_URL}data/cities.tsv`;
 
@@ -20,8 +24,8 @@ const KIND_CLASS = {
     vedic: "wooPhrase wooPhrase--vedic"
 };
 
-let lastDate = new Date();
-let lastBlockKey = null;
+let lastShownDraw = null;
+let expiryTimer = null;
 let bound = false;
 let formOpen = false;
 
@@ -87,10 +91,47 @@ function show(state, { animate = false } = {}) {
     }
 }
 
-function fillReading(date, profile) {
+function loadDraw() {
     try {
-        const r = buildPersonalReading(date, profile);
-        $("wooTarotName").textContent = r.tarot.name;
+        return JSON.parse(read(DRAW_KEY));
+    } catch {
+        return null;
+    }
+}
+
+function activeDraw(now = new Date()) {
+    const draw = loadDraw();
+    return isDrawActive(draw, now, TAROT_COUNT) ? draw : null;
+}
+
+// A tap on the closed card: keep the current draw if it is still
+// valid, otherwise draw a new random card.
+function revealDraw() {
+    let draw = activeDraw();
+    if (!draw) {
+        draw = createDraw(new Date(), { cardCount: TAROT_COUNT });
+        store(DRAW_KEY, JSON.stringify(draw));
+    }
+    return draw;
+}
+
+function scheduleExpiryCheck(draw) {
+    clearTimeout(expiryTimer);
+    const ms = draw.expiresAt - Date.now();
+    if (ms > 0 && ms < 2 ** 31 - 1) {
+        expiryTimer = setTimeout(() => syncCard(), ms + 250);
+    }
+}
+
+function fillReading(draw, profile) {
+    try {
+        const r = buildPersonalReading(new Date(draw.drawnAt), profile, {
+            index: draw.cardIndex,
+            reversed: draw.reversed
+        });
+        $("wooTarotName").innerHTML =
+            `${escapeHtml(r.tarot.name)}${r.tarot.reversed ? ` <span class="wooReversed">(Reversed)</span>` : ""}`;
+        $("wooTarotGlyph")?.classList.toggle("is-reversed", r.tarot.reversed);
         $("wooPlacements").textContent = r.placements;
         $("wooText").innerHTML = segmentsToHtml(r.segments);
         const note = $("wooNote");
@@ -102,6 +143,23 @@ function fillReading(date, profile) {
         $("wooText").textContent = "The stars are shy right now. Try editing your birth details.";
         return false;
     }
+}
+
+// Open if this device has a profile and an unexpired draw.
+function syncCard() {
+    if (formOpen || !$("wooCard")) return;
+    const profile = loadProfile();
+    const draw = profile ? activeDraw() : null;
+    if (draw) {
+        fillReading(draw, profile);
+        scheduleExpiryCheck(draw);
+    }
+    const open = !!draw;
+    const key = draw ? draw.drawnAt : null;
+    if (key !== lastShownDraw || open !== $("wooCard").classList.contains("is-open")) {
+        show(open ? "open" : "closed");
+    }
+    lastShownDraw = key;
 }
 
 //----------------------------------------------------------
@@ -242,14 +300,16 @@ async function openForm() {
     timeEl.addEventListener("input", refresh);
 
     $("wooCancel").addEventListener("click", () => {
-        const p = loadProfile();
-        show(p && read(REVEAL_KEY) === getTarotBlock(lastDate).blockKey ? "open" : "closed");
-        if (p) fillReading(lastDate, p);
+        formOpen = false;
+        show("closed");
+        syncCard();
     });
     $("wooForget")?.addEventListener("click", () => {
         store(PROFILE_KEY, null);
-        store(REVEAL_KEY, null);
+        store(DRAW_KEY, null);
+        formOpen = false;
         show("closed");
+        syncCard();
     });
 
     form.querySelector("form").addEventListener("submit", e => {
@@ -265,8 +325,10 @@ async function openForm() {
             city: chosen
         };
         store(PROFILE_KEY, JSON.stringify(profile));
-        store(REVEAL_KEY, getTarotBlock(lastDate).blockKey);
-        fillReading(lastDate, profile);
+        const draw = revealDraw();
+        fillReading(draw, profile);
+        lastShownDraw = draw.drawnAt;
+        scheduleExpiryCheck(draw);
         show("open", { animate: true });
         $("wooPanel").focus({ preventScroll: true });
     });
@@ -286,8 +348,10 @@ function bindOnce() {
             openForm();
             return;
         }
-        store(REVEAL_KEY, getTarotBlock(lastDate).blockKey);
-        fillReading(lastDate, profile);
+        const draw = revealDraw();
+        fillReading(draw, profile);
+        lastShownDraw = draw.drawnAt;
+        scheduleExpiryCheck(draw);
         show("open", { animate: true });
         $("wooPanel").focus({ preventScroll: true });
     });
@@ -295,19 +359,8 @@ function bindOnce() {
     bound = true;
 }
 
-export function renderWooCard(date) {
+export function renderWooCard() {
     if (!$("wooCard") || !$("wooToggle")) return;
     bindOnce();
-    lastDate = date;
-    if (formOpen) return;
-
-    const key = getTarotBlock(date).blockKey;
-    const profile = loadProfile();
-    const open = !!profile && read(REVEAL_KEY) === key;
-
-    if (open) fillReading(date, profile);
-    if (key !== lastBlockKey || open !== $("wooCard").classList.contains("is-open")) {
-        show(open ? "open" : "closed");
-    }
-    lastBlockKey = key;
+    syncCard();
 }

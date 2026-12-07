@@ -95,16 +95,22 @@ ok("five phases", elementRelation("Wood", "Wood") === "same" && elementRelation(
 //---------------- reading ----------------
 const profile = { v: 1, date: "1985-06-15", time: "14:30", city: { name: "Columbus", lat: 39.961, lon: -82.999, tz: "America/New_York" } };
 ok("profile birth → UTC", iso(profileBirth(profile).utc) === "1985-06-15T18:30:00Z");
-const r1 = buildPersonalReading(new Date("2026-12-07T09:00:00-05:00"), profile);
-const r2 = buildPersonalReading(new Date("2026-12-07T15:59:00-05:00"), profile);
-const r3 = buildPersonalReading(new Date("2026-12-07T16:00:00-05:00"), profile);
-ok("same block → identical personal reading", r1.plainText === r2.plainText);
-ok("next block → new tarot draw", r1.tarot.name !== r3.tarot.name || r1.plainText !== r3.plainText);
+const drawnAt = new Date("2026-12-07T09:00:00-05:00");
+const draw = { index: 49, reversed: false };
+const r1 = buildPersonalReading(drawnAt, profile, draw);
+const r2 = buildPersonalReading(new Date(drawnAt.getTime()), profile, draw);
+ok("same draw moment → identical personal reading", r1.plainText === r2.plainText);
+ok("draw's card is used", r1.tarot.name === "King of Cups" && r1.tarot.reversed === false);
+const rev = buildPersonalReading(drawnAt, profile, { index: 49, reversed: true });
+ok("reversed draw uses reversed meaning", rev.tarot.reversed && rev.segments[0].text === "Feelings held in too tightly; let them settle.");
+ok("reversed changes only the tarot phrase",
+    rev.segments.filter(s => s.kind !== "tarot").map(s => s.text).join("") ===
+    r1.segments.filter(s => s.kind !== "tarot").map(s => s.text).join(""));
 ok("placements line is personal", r1.placements.includes("☉ Gemini") && r1.placements.includes("Asc Libra") && r1.placements.includes("Krittika") && r1.placements.includes("Yi Wood"), r1.placements);
 ok("four systems present", ["tarot", "western", "chinese", "vedic"].every(k => r1.segments.some(s => s.kind === k)));
 const other = buildPersonalReading(new Date("2026-12-07T09:00:00-05:00"),
     { v: 1, date: "1992-11-03", time: "06:10", city: { lat: 51.507, lon: -0.128, tz: "Europe/London" } });
-ok("different person → different reading, same tarot card", other.plainText !== r1.plainText && other.tarot.name === r1.tarot.name);
+ok("different person → different reading", other.plainText !== r1.plainText);
 const unknown = buildPersonalReading(new Date("2026-12-07T09:00:00-05:00"), { ...profile, time: null });
 ok("unknown time reading has no Asc", !unknown.placements.includes("Asc") && unknown.timeKnown === false);
 

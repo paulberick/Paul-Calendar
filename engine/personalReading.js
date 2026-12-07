@@ -1,14 +1,14 @@
 //==========================================================
 // PERSONAL WOO READING
 //
-// Blends a shared tarot draw for the 8-hour block with the
+// Blends the device's tarot draw (see wooDraw.js) with the
 // user's own chart: Western transits, Vedic tara bala and
 // dasha, and the BaZi day master against today's day pillar.
-// Everything is computed at the block's midpoint, so a reading
-// holds steady for the whole block.
+// Everything is read for the moment of the draw, so a reading
+// holds steady for as long as that draw lasts.
 //==========================================================
 
-import { getTarotBlock, seededRandom, pickTarot } from "./wooReading.js";
+import { seededRandom, pickTarot, tarotCard } from "./wooReading.js";
 import { zonedTimeToUtc } from "./birthTime.js";
 import {
     natalChart, findTransits, sidereal, nakshatraIndex, taraBala,
@@ -69,11 +69,6 @@ const BAZI_NOTE = {
     power: ["presses on", "keep structure light and steady"]
 };
 
-export function blockMidpoint(date) {
-    const b = getTarotBlock(date);
-    const [y, m, d] = b.dateKey.split("-").map(Number);
-    return zonedTimeToUtc(y, m, d, b.blockIndex * 8 + 4, 0, "America/New_York");
-}
 
 // profile: { date:"YYYY-MM-DD", time:"HH:MM"|null, city:{lat,lon,tz,...} }
 export function profileBirth(profile) {
@@ -105,7 +100,7 @@ export function getPersonalChart(profile) {
 }
 
 // Pick one of the strongest few transits, weighted by strength, so
-// a long slow transit does not repeat in every block.
+// a long slow transit does not repeat from draw to draw.
 function chooseTransit(hits, rand) {
     const top = hits.slice(0, 3);
     if (!top.length) return null;
@@ -133,15 +128,22 @@ function westernLine(natal, transits, rand) {
     return house ? `${base}, while ${house}.` : `${base}.`;
 }
 
-export function buildPersonalReading(date, profile) {
+// Local civil date on the device (the day pillar turns at the
+// user's own midnight).
+export function deviceDay(date) {
+    return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+}
+
+// tarot: { index, reversed } from the device's draw. The Western,
+// Vedic, and Chinese lines are read for the draw moment `date`.
+export function buildPersonalReading(date, profile, tarot = null) {
     const when = date instanceof Date ? date : new Date(date);
-    const block = getTarotBlock(when);
-    const tarot = pickTarot(when, seededRandom(block.blockKey));
-    const at = blockMidpoint(when);
+    tarot = tarotCard(tarot?.index ?? pickTarot(when).index, tarot?.reversed ?? false);
+    const at = when;
     const { natal, pillars } = getPersonalChart(profile);
 
     const transits = findTransits(natal, at);
-    const rand = seededRandom(`${block.blockKey}|${profile.date}|${profile.time}|${profile.city.lat}`);
+    const rand = seededRandom(`draw:${when.getTime()}|${tarot.index}|${profile.date}|${profile.time}|${profile.city.lat}`);
     const western = westernLine(natal, transits, rand);
 
     const transitNak = nakshatraIndex(sidereal(transits.now.Moon, at));
@@ -149,8 +151,8 @@ export function buildPersonalReading(date, profile) {
     const dasha = vimshottari(natal.birthUtc, natal.moonSidereal, at);
     const vedic = `Today's Moon in ${NAKSHATRA_NAMES[transitNak]} is a ${tara.name} tara from your ${NAKSHATRA_NAMES[natal.moonNakshatra]} Moon, ${TARA_NOTE[tara.index]}, within your ${dasha.maha}–${dasha.antar} period.`;
 
-    const [y, m, d] = block.dateKey.split("-").map(Number);
-    const today = dayPillar(y, m, d);
+    const local = deviceDay(when);
+    const today = dayPillar(local.year, local.month, local.day);
     const dm = pillars.dayMaster;
     const rel = elementRelation(dm.element, today.element);
     const [verb, hint] = BAZI_NOTE[rel];
@@ -176,7 +178,7 @@ export function buildPersonalReading(date, profile) {
     ].filter(Boolean).join(" · ");
 
     return {
-        block, tarot, at, natal, pillars, transits, tara, dasha,
+        tarot, at, natal, pillars, transits, tara, dasha,
         today, relation: rel, segments, placements,
         timeKnown: natal.timeKnown,
         plainText: segments.map(s => s.text).join("")
