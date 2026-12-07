@@ -1091,3 +1091,183 @@ SKY VAULT
         );
 
 }
+
+/*==================================================
+ASTRONOMY + WOO STACK
+==================================================*/
+
+.astronomyStack{
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+    min-width:0;
+}
+
+/*==================================================
+WOO CARD
+==================================================*/
+
+.wooCard h2{
+    display:block;
+    text-align:center;
+    color:#ffe38d;
+    font-size:1.5rem;
+    margin-bottom:18px;
+}
+
+.wooToggle{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:132px;
+    margin:0;
+    padding:28px 16px;
+    border:1px solid rgba(255,227,141,.22);
+    border-radius:14px;
+    background:
+        radial-gradient(circle at 50% 45%,
+            rgba(255,227,141,.10) 0%,
+            transparent 55%),
+        repeating-linear-gradient(45deg,
+            rgba(255,227,141,.09) 0 1px,
+            transparent 1px 11px),
+        repeating-linear-gradient(-45deg,
+            rgba(255,227,141,.07) 0 1px,
+            transparent 1px 11px),
+        linear-gradient(180deg, #1a2744, #121b32);
+    color:#e8d9a0;
+    font-family:inherit;
+    font-size:0.95rem;
+    letter-spacing:.06em;
+    cursor:pointer;
+    overflow:hidden;
+}
+
+.wooToggle:focus-visible{
+    outline:2px solid #ffe38d;
+    outline-offset:3px;
+}
+
+.wooBack{
+    position:absolute;
+    inset:18px;
+    border:1px solid rgba(255,227,141,.16);
+    border-radius:8px;
+    pointer-events:none;
+}
+
+.wooBack::before,
+.wooBack::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:46px;
+    height:46px;
+    border:1px solid rgba(255,227,141,.28);
+    transform:translate(-50%,-50%) rotate(45deg);
+}
+
+.wooBack::after{
+    width:22px;
+    height:22px;
+    background:rgba(255,227,141,.12);
+}
+
+.wooHint{
+    position:relative;
+    z-index:1;
+    color:#e8d9a0;
+}
+
+.wooPanel{
+    outline:none;
+}
+
+.wooPanel--in{
+    animation:wooReveal .55s ease;
+}
+
+@keyframes wooReveal{
+    from{
+        opacity:0;
+        transform:rotateY(-18deg) translateY(8px);
+    }
+    to{
+        opacity:1;
+        transform:none;
+    }
+}
+
+@media (prefers-reduced-motion:reduce){
+    .wooPanel--in{
+        animation:none;
+    }
+}
+
+.wooTarotName{
+    text-align:center;
+    color:#ffe38d;
+    font-size:1.28rem;
+    font-weight:600;
+    letter-spacing:.02em;
+    margin:4px 0 16px;
+}
+
+.wooText{
+    line-height:1.7;
+    font-size:1.02rem;
+    color:#eef3ff;
+    margin:0 0 20px;
+}
+
+.wooPhrase--tarot{
+    color:#ffe38d;
+    font-style:italic;
+}
+
+.wooPhrase--western{
+    color:#f3b6c4;
+}
+
+.wooPhrase--chinese{
+    color:#7ed9b4;
+}
+
+.wooPhrase--vedic{
+    color:#c9b6f5;
+    font-style:italic;
+}
+
+.wooKey{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 16px;
+    margin:0;
+    padding:14px 0 0;
+    border-top:1px solid rgba(255,255,255,.08);
+    list-style:none;
+    font-size:0.75rem;
+    letter-spacing:.04em;
+    color:#b8c7df;
+}
+
+.wooKey li{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.wooDot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    flex:none;
+}
+
+.wooDot--tarot{ background:#ffe38d; }
+.wooDot--western{ background:#f3b6c4; }
+.wooDot--chinese{ background:#7ed9b4; }
+.wooDot--vedic{ background:#c9b6f5; }
