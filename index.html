@@ -206,6 +206,7 @@ Night Two
 <!-- ======================================= -->
 <!-- ASTRONOMY PANEL -->
 <!-- ======================================= -->
+<div class="astronomyStack">
 <section class="card astronomyCard">
 
 <h2>
@@ -221,6 +222,49 @@ Loading...
 </div>
 
 </section>
+
+<!-- ======================================= -->
+<!-- WOO -->
+<!-- ======================================= -->
+<section class="card wooCard" id="wooCard">
+
+<h2>
+
+Woo
+
+</h2>
+
+<button type="button"
+        id="wooToggle"
+        class="wooToggle"
+        aria-expanded="false"
+        aria-controls="wooPanel">
+
+    <span class="wooBack" aria-hidden="true"></span>
+    <span class="wooHint">Tap to reveal</span>
+
+</button>
+
+<div id="wooPanel"
+     class="wooPanel"
+     hidden
+     tabindex="-1">
+
+    <div class="wooTarotName" id="wooTarotName"></div>
+
+    <p class="wooText" id="wooText"></p>
+
+    <ul class="wooKey" aria-label="Reading sources">
+        <li><span class="wooDot wooDot--tarot" aria-hidden="true"></span> Tarot</li>
+        <li><span class="wooDot wooDot--western" aria-hidden="true"></span> Western</li>
+        <li><span class="wooDot wooDot--chinese" aria-hidden="true"></span> Chinese</li>
+        <li><span class="wooDot wooDot--vedic" aria-hidden="true"></span> Vedic</li>
+    </ul>
+
+</div>
+
+</section>
+</div>
 <!-- ======================================= -->
 <!-- NAVIGATION -->
 <!-- ======================================= -->

@@ -23,8 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet">
 
-  <script type="module" crossorigin src="/Paul-Calendar/assets/index-BVy_-BpT.js"></script>
-  <link rel="stylesheet" crossorigin href="/Paul-Calendar/assets/index-C9VbX_QU.css">
+  <script type="module" crossorigin src="/Paul-Calendar/assets/index-wyeHne9g.js"></script>
+  <link rel="stylesheet" crossorigin href="/Paul-Calendar/assets/index-RIUb1NOj.css">
 </head>
 
 <body>
@@ -205,6 +205,7 @@ Night Two
 <!-- ======================================= -->
 <!-- ASTRONOMY PANEL -->
 <!-- ======================================= -->
+<div class="astronomyStack">
 <section class="card astronomyCard">
 
 <h2>
@@ -220,6 +221,49 @@ Loading...
 </div>
 
 </section>
+
+<!-- ======================================= -->
+<!-- WOO -->
+<!-- ======================================= -->
+<section class="card wooCard" id="wooCard">
+
+<h2>
+
+Woo
+
+</h2>
+
+<button type="button"
+        id="wooToggle"
+        class="wooToggle"
+        aria-expanded="false"
+        aria-controls="wooPanel">
+
+    <span class="wooBack" aria-hidden="true"></span>
+    <span class="wooHint">Tap to reveal</span>
+
+</button>
+
+<div id="wooPanel"
+     class="wooPanel"
+     hidden
+     tabindex="-1">
+
+    <div class="wooTarotName" id="wooTarotName"></div>
+
+    <p class="wooText" id="wooText"></p>
+
+    <ul class="wooKey" aria-label="Reading sources">
+        <li><span class="wooDot wooDot--tarot" aria-hidden="true"></span> Tarot</li>
+        <li><span class="wooDot wooDot--western" aria-hidden="true"></span> Western</li>
+        <li><span class="wooDot wooDot--chinese" aria-hidden="true"></span> Chinese</li>
+        <li><span class="wooDot wooDot--vedic" aria-hidden="true"></span> Vedic</li>
+    </ul>
+
+</div>
+
+</section>
+</div>
 <!-- ======================================= -->
 <!-- NAVIGATION -->
 <!-- ======================================= -->

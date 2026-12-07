@@ -15,6 +15,9 @@ import { renderSkyVault, moonEmoji } from "./ui/components/SkyVault.js";
 import { formatOverheadCompanion }
 from "./engine/overheadCopy.js";
 
+import { renderWooCard }
+from "./ui/wooCard.js";
+
 /*==================================================
 CURRENT DATE
 ==================================================*/
@@ -591,6 +594,8 @@ for (const event of paul.paulmanac) {
 
 document.getElementById("upcomingEvents").innerHTML =
     html;
+
+renderWooCard(currentDate);
 }
 
 
