@@ -1277,3 +1277,191 @@ WOO CARD
 .wooDot--western{ background:#f3b6c4; }
 .wooDot--chinese{ background:#7ed9b4; }
 .wooDot--vedic{ background:#c9b6f5; }
+
+/*==================================================
+WOO — PERSONAL PROFILE
+==================================================*/
+
+.wooPlacements{
+    text-align:center;
+    font-size:0.78rem;
+    letter-spacing:.03em;
+    color:#b8c7df;
+    margin:-8px 0 16px;
+    line-height:1.5;
+}
+
+.wooNote{
+    font-size:0.75rem;
+    font-style:italic;
+    color:#93a3bf;
+    margin:-8px 0 16px;
+}
+
+.wooLink{
+    display:block;
+    width:auto;
+    box-shadow:none;
+    transform:none;
+    margin:14px auto 0;
+    padding:6px 10px;
+    background:none;
+    border:none;
+    color:#d9c98f;
+    font:inherit;
+    font-size:0.8rem;
+    letter-spacing:.03em;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+}
+
+.wooLink:focus-visible,
+.wooSave:focus-visible{
+    outline:2px solid #ffe38d;
+    outline-offset:2px;
+}
+
+.wooFormIntro{
+    font-size:0.85rem;
+    line-height:1.55;
+    color:#b8c7df;
+    margin-bottom:18px;
+}
+
+.wooField{
+    display:block;
+    margin-bottom:14px;
+    position:relative;
+}
+
+.wooField > span,
+.wooField > label{
+    display:block;
+    font-size:0.72rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#9fb0cc;
+    margin-bottom:6px;
+}
+
+.wooField input{
+    width:100%;
+    padding:11px 12px;
+    border-radius:10px;
+    border:1px solid rgba(255,227,141,.22);
+    background:#121b32;
+    color:#eef3ff;
+    font:inherit;
+    font-size:1rem;
+    color-scheme:dark;
+}
+
+.wooField input:focus{
+    outline:none;
+    border-color:#ffe38d;
+    box-shadow:0 0 0 2px rgba(255,227,141,.18);
+}
+
+.wooField input:disabled{
+    opacity:.45;
+}
+
+.wooCheck{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:-4px 0 16px;
+    font-size:0.88rem;
+    color:#cfd9ea;
+}
+
+.wooCheck input{
+    width:18px;
+    height:18px;
+    accent-color:#ffd978;
+}
+
+.wooCityList{
+    position:absolute;
+    left:0;
+    right:0;
+    z-index:5;
+    margin:4px 0 0;
+    padding:4px;
+    list-style:none;
+    background:#16223d;
+    border:1px solid rgba(255,227,141,.22);
+    border-radius:10px;
+    box-shadow:0 14px 30px rgba(0,0,0,.45);
+    max-height:260px;
+    overflow-y:auto;
+}
+
+.wooCityList li{
+    padding:9px 10px;
+    border-radius:7px;
+    cursor:pointer;
+    line-height:1.3;
+}
+
+.wooCityList li.is-active,
+.wooCityList li:hover{
+    background:rgba(255,227,141,.12);
+}
+
+.wooCityName{
+    display:block;
+    color:#eef3ff;
+}
+
+.wooCityRegion{
+    display:block;
+    font-size:0.75rem;
+    color:#9fb0cc;
+}
+
+.wooCityStatus{
+    min-height:1.1em;
+    margin-top:6px;
+    font-size:0.75rem;
+    color:#9fb0cc;
+}
+
+.wooFormActions{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px 14px;
+    margin-top:8px;
+}
+
+.wooFormActions .wooLink{
+    margin:0;
+}
+
+.wooSave{
+    padding:11px 20px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(180deg,#ffe38d,#e9c25f);
+    color:#1a2440;
+    font:inherit;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.wooSave:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.wooForget{
+    color:#c9a3ad;
+}
+
+.wooCredit{
+    font-size:0.65rem;
+    color:#7f8fab;
+    margin-top:2px;
+}
