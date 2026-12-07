@@ -1115,9 +1115,15 @@ WOO CARD
     margin-bottom:18px;
 }
 
+.wooToggle[hidden]{
+    display:none;
+}
+
 .wooToggle{
     position:relative;
     display:flex;
+    appearance:none;
+    -webkit-appearance:none;
     align-items:center;
     justify-content:center;
     width:100%;
