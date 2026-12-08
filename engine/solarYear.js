@@ -245,3 +245,39 @@ export function chooseHemisphere({ override, latitude, timeZone } = {}) {
     if (byZone) return { hemisphere: byZone, source: "timezone" };
     return { hemisphere: "north", source: "default" };
 }
+
+/* ---------------------------------------------------------
+   Moon phase for the helix's moon marker
+--------------------------------------------------------- */
+
+/**
+ * Moon phase at `date` as drawn by a person in the given hemisphere:
+ *   angle   0..360 (0 new, 90 first quarter, 180 full, 270 last quarter)
+ *   lit     illuminated fraction 0..1
+ *   waxing  true between new and full
+ *   litSide "right" or "left" on screen. Northern viewers see the
+ *           waxing Moon lit on the right; southern viewers see it
+ *           flipped (lit on the left).
+ */
+export function moonPhaseShape(date, hemisphere = "north") {
+    const angle = ((Astronomy.MoonPhase(date) % 360) + 360) % 360;
+    const lit = Astronomy.Illumination(Astronomy.Body.Moon, date).phase_fraction;
+    const waxing = angle < 180;
+    const rightWhenNorth = waxing;
+    const litRight = hemisphere === "south" ? !rightWhenNorth : rightWhenNorth;
+    return { angle, lit, waxing, litSide: litRight ? "right" : "left" };
+}
+
+/**
+ * SVG path (local coords, centre 0,0) of the lit part of a Moon disc.
+ * Lit area = lit-side half disc + terminator half-ellipse.
+ */
+export function moonLitPath(r, lit, litSide) {
+    const k = 1 - 2 * Math.min(1, Math.max(0, lit));     // +1 new … -1 full
+    const s = litSide === "left" ? -1 : 1;
+    const limbSweep = s > 0 ? 1 : 0;                     // top → bottom along the lit limb
+    const termSweep = (s * k) > 0 ? 0 : 1;                // bottom → top along the terminator
+    const rx = Math.abs(k) * r;
+    const R = r.toFixed(2);
+    return `M0 ${-R} A${R} ${R} 0 0 ${limbSweep} 0 ${R} A${rx.toFixed(2)} ${R} 0 0 ${termSweep} 0 ${-R} Z`;
+}

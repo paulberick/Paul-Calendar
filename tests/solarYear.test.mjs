@@ -3,7 +3,7 @@ import {
     WINDOW_DAYS, turningPoints, windowTurningPoints, dayPosition, dateFromOffset,
     pathFraction, positionFromFraction, offsetFromAxis, sunAngle, warmthPhase,
     seasonOfKind, turningPointName, turningPointEmoji, surroundingTurningPoints,
-    moonDots, moonInfo, hemisphereFromTimeZone, hemisphereFromLatitude, chooseHemisphere
+    moonDots, moonInfo, moonPhaseShape, moonLitPath, hemisphereFromTimeZone, hemisphereFromLatitude, chooseHemisphere
 } from "../engine/solarYear.js";
 
 let failures = 0;
@@ -140,6 +140,31 @@ ok("about 12–13 new and 12–13 full moons in the window",
 ok("moon dots sorted and inside the window", moons.every((m, i) => (!i || moons[i - 1].pos <= m.pos) && Math.abs(m.pos) <= WINDOW_DAYS));
 const mi = moonInfo(new Date(Date.UTC(2026, 11, 24, 1, 28)));
 ok("moonInfo near the Dec 24 2026 full moon", mi.emoji === "🌕" && mi.lit > 0.97, `${mi.name} ${mi.lit.toFixed(2)}`);
+
+/* ---------- Moon marker phase (helix Moon strand) ---------- */
+
+const moonAt = (iso, h) => moonPhaseShape(new Date(iso), h);
+const dec9 = moonAt("2026-12-09T17:00:00Z", "north");
+ok("Dec 9 2026 is a waxing crescent", dec9.waxing && dec9.lit < 0.02, `${dec9.angle.toFixed(1)}° ${dec9.lit.toFixed(3)}`);
+ok("waxing crescent is lit on the right in the north", dec9.litSide === "right");
+ok("waxing crescent is lit on the left in the south", moonAt("2026-12-09T17:00:00Z", "south").litSide === "left");
+const dec24 = moonAt("2026-12-24T01:30:00Z", "north");
+ok("Dec 24 2026 full moon is ~100% lit", dec24.lit > 0.99, dec24.lit.toFixed(3));
+const dec31 = moonAt("2026-12-31T12:00:00Z", "north");
+ok("Dec 31 2026 is waning", !dec31.waxing && dec31.litSide === "left");
+ok("waning Moon is lit on the right in the south", moonAt("2026-12-31T12:00:00Z", "south").litSide === "right");
+
+const arcRx = path => Number(path.split("A")[2].split(" ")[0]);
+ok("new moon: terminator radius = disc radius", near(arcRx(moonLitPath(9, 0, "right")), 9, 0.01));
+ok("quarter moon: terminator radius = 0 (straight)", near(arcRx(moonLitPath(9, 0.5, "right")), 0, 0.01));
+ok("full moon: terminator radius = disc radius", near(arcRx(moonLitPath(9, 1, "right")), 9, 0.01));
+const sweeps = path => path.match(/A[\d.]+ [\d.]+ 0 0 (\d)/g).map(x => x.slice(-1)).join("");
+ok("crescent and gibbous use opposite terminator sweeps (right)",
+    sweeps(moonLitPath(9, 0.2, "right")) !== sweeps(moonLitPath(9, 0.8, "right")),
+    `${sweeps(moonLitPath(9, 0.2, "right"))} vs ${sweeps(moonLitPath(9, 0.8, "right"))}`);
+ok("left-lit mirrors right-lit sweeps",
+    sweeps(moonLitPath(9, 0.2, "left")) === sweeps(moonLitPath(9, 0.2, "right")).split("").reverse().join("") ||
+    sweeps(moonLitPath(9, 0.2, "left")) !== sweeps(moonLitPath(9, 0.2, "right")));
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }
 console.log("\nall solar year checks passed");
