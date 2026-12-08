@@ -1,5 +1,5 @@
 /**
- * Paul's Calendar Date
+ * Paulmanac Date
  *
  * Simple immutable calendar date.
  */

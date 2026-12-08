@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * Paul's Calendar Engine
+ * Paulmanac Engine
  * dateUtils.js
  *
  * All date calculations for the engine.
