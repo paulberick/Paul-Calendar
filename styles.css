@@ -1960,7 +1960,9 @@ html.helixOpen body{
 /* Fixed-size text in the helix sheet: every line is one line tall, so
    changing dates while scrubbing can never reflow the layout. */
 .helixSheet,
-.helixReadout,
+.helixReadout{
+    font-variant-numeric:tabular-nums;
+}
 
 .helixReadout{
     flex-direction:column;
@@ -1973,10 +1975,15 @@ html.helixOpen body{
 .helixWhen,
 .helixSeason,
 .helixNext,
-.helixMoon,
+.helixMoon{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    line-height:1.35;
+}
 
 .helixToday.isInactive{
-    opacity:.4;
+    opacity:.78;
     pointer-events:none;
 }
 
@@ -2052,4 +2059,33 @@ FOOTER — PRIVACY LINK
 .wooCredit a:hover{
     color:#e8c66a;
     text-decoration:underline;
+}
+
+/* Brighter readout/footer text (colors only; sizes and line boxes unchanged) */
+.helixReadout{
+    background:rgba(8,14,28,.62);
+}
+
+.helixDate{
+    color:#ffffff;
+}
+
+.helixWhen{
+    color:#ffe9a3;
+}
+
+.helixReadoutSide,
+.helixSeason,
+.helixNext,
+.helixMoon{
+    color:#e8edf7;
+}
+
+.helixMuted{
+    color:#c9d3e6;
+}
+
+.helixHint{
+    color:#c9d3e6;
+
 }
