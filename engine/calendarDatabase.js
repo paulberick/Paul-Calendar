@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- * Paul's Calendar Engine
+ * Paulmanac Engine
  * calendarDatabase.js
  *
  * This file is the ONLY source of astronomical truth.

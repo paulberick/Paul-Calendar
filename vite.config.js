@@ -2,5 +2,5 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/Paul-Calendar/',   // ← must match the repo name exactly
+  base: '/Paulmanac/',   // ← must match the repo name exactly
 });
