@@ -1134,6 +1134,44 @@ Notifications
 */
 
 /*==================================================
+PATH VISUALIZER (Solar Year Helix)
+
+The view is its own chunk: it loads on first tap, and
+is fetched quietly once the dashboard has settled so the
+service worker has it cached for offline use.
+==================================================*/
+
+let helixModule = null;
+
+function loadHelix() {
+    helixModule = helixModule || import("./ui/helixView.js").catch(err => {
+        helixModule = null;
+        throw err;
+    });
+    return helixModule;
+}
+
+const helixButton = document.getElementById("helixButton");
+
+helixButton.addEventListener("click", async () => {
+    try {
+        (await loadHelix()).openHelix();
+    } catch (err) {
+        console.warn("Path Visualizer failed to load:", err);
+        const sub = helixButton.querySelector(".helixButtonSub");
+        const original = sub.textContent;
+        sub.textContent = "Couldn't load. Try again when you're online.";
+        setTimeout(() => { sub.textContent = original; }, 3500);
+    }
+});
+
+setTimeout(() => {
+    const warm = () => loadHelix().catch(() => {});
+    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 8000 });
+    else warm();
+}, 4000);
+
+/*==================================================
 INITIALIZE
 ==================================================*/
 
