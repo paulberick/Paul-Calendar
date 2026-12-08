@@ -50,7 +50,6 @@ const state = {
     points: [],            // all turning points around today
     moons: [],
     hemisphere: "north",
-    source: "default",
     offset: 0,             // scrubbed day relative to today
     layout: null,          // geometry of the last render
     dragging: false
@@ -104,11 +103,13 @@ async function grantedLatitude() {
 }
 
 function decideHemisphere(latitude) {
-    return chooseHemisphere({
-        override: readStore(HEMISPHERE_KEY),
-        latitude,
-        timeZone: deviceTimeZone()
-    });
+    return chooseHemisphere({ latitude, timeZone: deviceTimeZone() });
+}
+
+// The manual Northern/Southern toggle is gone. Drop any saved choice so
+// nobody stays stuck on a stale hemisphere; detection is always automatic.
+function clearSavedHemisphere() {
+    writeStore(HEMISPHERE_KEY, null);
 }
 
 function plural(n, word) {
@@ -132,13 +133,6 @@ function buildOverlay() {
             <div class="helixHeader">
                 <h2 id="helixTitle">Solar Year Helix</h2>
                 <button type="button" class="helixClose" aria-label="Close">✕</button>
-            </div>
-            <div class="helixControls">
-                <div class="helixToggle" role="group" aria-label="Hemisphere">
-                    <button type="button" data-hemisphere="north" aria-pressed="true">Northern</button>
-                    <button type="button" data-hemisphere="south" aria-pressed="false">Southern</button>
-                </div>
-                <div class="helixSource" aria-live="polite"></div>
             </div>
             <div class="helixStage">
                 <svg class="helixSvg" tabindex="0" role="slider"
@@ -170,8 +164,6 @@ function buildOverlay() {
         stage: q(".helixStage"),
         close: q(".helixClose"),
         today: q(".helixToday"),
-        source: q(".helixSource"),
-        toggle: root.querySelectorAll("[data-hemisphere]"),
         date: q(".helixDate"),
         when: q(".helixWhen"),
         season: q(".helixSeason"),
@@ -192,20 +184,6 @@ function buildOverlay() {
     });
 
     els.today.addEventListener("click", () => setOffset(0));
-
-    els.toggle.forEach(btn => btn.addEventListener("click", () => {
-        const h = btn.dataset.hemisphere;
-        writeStore(HEMISPHERE_KEY, h);
-        state.hemisphere = h;
-        state.source = "manual";
-        render();
-    }));
-
-    els.source.addEventListener("click", (e) => {
-        if (!e.target.closest(".helixReset")) return;
-        writeStore(HEMISPHERE_KEY, null);
-        resolveHemisphere();
-    });
 
     wireScrubbing();
 
@@ -268,10 +246,10 @@ export function openHelix() {
     state.points = turningPoints(state.today);
     state.moons = moonDots(state.today);
     state.offset = 0;
+    clearSavedHemisphere();
 
     const first = decideHemisphere(cachedLatitude());
     state.hemisphere = first.hemisphere;
-    state.source = first.source;
 
     lastFocus = document.activeElement;
     els.root.hidden = false;
@@ -285,7 +263,7 @@ export function openHelix() {
     els.svg.focus({ preventScroll: true });
 
     // Refine from live location, only if permission is already granted
-    if (first.source !== "manual") resolveHemisphere();
+    resolveHemisphere();
 }
 
 export function closeHelix() {
@@ -300,17 +278,13 @@ export function closeHelix() {
 async function resolveHemisphere() {
     const quick = decideHemisphere(cachedLatitude());
     state.hemisphere = quick.hemisphere;
-    state.source = quick.source;
     render();
-    if (quick.source === "manual") return;
 
     const lat = await grantedLatitude();
     if (lat == null || els.root.hidden) return;
     const live = decideHemisphere(lat);
-    if (live.source === "manual") return;
-    if (live.hemisphere !== state.hemisphere || live.source !== state.source) {
+    if (live.hemisphere !== state.hemisphere) {
         state.hemisphere = live.hemisphere;
-        state.source = live.source;
         render();
     }
 }
@@ -609,17 +583,6 @@ function render() {
     els.guide = svg.querySelector("#helixGuide");
     els.handle = svg.querySelector("#helixHandle");
     els.handleRing = svg.querySelector("#helixHandleRing");
-
-    // Toggle + source caption
-    els.toggle.forEach(btn =>
-        btn.setAttribute("aria-pressed", String(btn.dataset.hemisphere === hemi)));
-    const sourceText = {
-        manual: `Set manually · <button type="button" class="helixReset">use auto</button>`,
-        location: "Auto · from your location",
-        timezone: "Auto · from your time zone",
-        default: "Auto · defaulting to north"
-    }[state.source];
-    els.source.innerHTML = sourceText;
 
     updateScrub();
 }

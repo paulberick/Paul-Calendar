@@ -189,6 +189,8 @@ export function moonInfo(date) {
    Hemisphere detection
 --------------------------------------------------------- */
 
+// Legacy key: the old manual toggle saved here. It is cleared on open
+// and never read.
 export const HEMISPHERE_KEY = "paulCalendar.helixHemisphere";
 
 const SOUTH_PREFIXES = ["Australia/", "Antarctica/", "America/Argentina/"];
@@ -230,15 +232,13 @@ export function hemisphereFromLatitude(lat) {
     return lat < 0 ? "south" : "north";
 }
 
-const isHemisphere = v => v === "north" || v === "south";
 
 /**
- * Pure decision: manual override > latitude (device location,
- * live or last known) > time zone > north.
+ * Pure decision: latitude (device location, live or last known)
+ * > time zone > north. There is no manual override.
  * Returns { hemisphere, source }.
  */
-export function chooseHemisphere({ override, latitude, timeZone } = {}) {
-    if (isHemisphere(override)) return { hemisphere: override, source: "manual" };
+export function chooseHemisphere({ latitude, timeZone } = {}) {
     const byLat = hemisphereFromLatitude(latitude);
     if (byLat) return { hemisphere: byLat, source: "location" };
     const byZone = hemisphereFromTimeZone(timeZone);

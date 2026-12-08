@@ -5,7 +5,7 @@
 // Bump CACHE whenever the caching strategy changes — old caches are
 // deleted on activate.
 
-const CACHE = "paulmanac-v5";
+const CACHE = "paulmanac-v6";
 
 self.addEventListener("install", () => {
     self.skipWaiting();
