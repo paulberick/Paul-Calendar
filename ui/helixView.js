@@ -2,8 +2,9 @@
 // SOLAR YEAR HELIX
 //
 // A full-screen sheet with an SVG double helix: the bright
-// strand is the year as seen from your hemisphere, the faint
-// one is the opposite hemisphere. Six months back, six months
+// gold strand is the Sun's path through the year (season colours
+// for your hemisphere); the soft silver-blue strand is the Moon's
+// path, with a Moon marker showing the phase at the selected date. Six months back, six months
 // ahead, "You are here" in the middle. Tap or drag anywhere
 // along it (pointer events, so mouse and touch) to scrub.
 //
@@ -26,6 +27,8 @@ import {
     SEASON_EMOJI,
     moonDots,
     moonInfo,
+    moonPhaseShape,
+    moonLitPath,
     HEMISPHERE_KEY,
     chooseHemisphere
 } from "../engine/solarYear.js";
@@ -40,6 +43,7 @@ const SEASON_COLOR = {
 };
 
 const PAST_OPACITY = 0.38;
+const MOON_R = 9;          // radius of the Moon marker on the Moon strand
 
 const state = {
     today: new Date(),
@@ -54,7 +58,6 @@ const state = {
 
 let els = null;
 let lastFocus = null;
-let resizeObserver = null;
 let renderQueued = false;
 
 /*----------------------------------------------------------
@@ -155,7 +158,7 @@ function buildOverlay() {
             </div>
             <div class="helixFooter">
                 <button type="button" class="helixToday">↺ Back to today</button>
-                <div class="helixHint">Drag or tap the path to scrub · bright strand is your hemisphere, faint is the other · ● full ○ new moon</div>
+                <div class="helixHint">Drag or tap the path to scrub · gold strand is the Sun, silver strand is the Moon · ● full ○ new moon</div>
             </div>
         </div>`;
     document.body.appendChild(root);
@@ -206,12 +209,52 @@ function buildOverlay() {
 
     wireScrubbing();
 
-    if ("ResizeObserver" in window) {
-        resizeObserver = new ResizeObserver(() => queueRender());
-        resizeObserver.observe(els.stage);
-    } else {
-        window.addEventListener("resize", queueRender);
-    }
+    // Only a real viewport change (rotation, window resize, URL bar
+    // show/hide) may resize the drawing. Content inside the sheet never
+    // does: a ResizeObserver here used to redraw the helix when the
+    // readout's text wrapped, which moved the path under a held finger.
+    const onViewportChange = () => {
+        if (els.root.hidden) return;
+        lockStageSize(true);
+        queueRender();
+    };
+    window.addEventListener("resize", onViewportChange);
+    window.visualViewport?.addEventListener("resize", onViewportChange);
+}
+
+/*----------------------------------------------------------
+  Stable stage size
+
+  The drawing area is locked to the pixels it gets when the
+  sheet opens, and is only re-measured on a real viewport
+  change, so scrubbing can't make it grow or shrink.
+----------------------------------------------------------*/
+
+function lockStageSize(force = false) {
+    const stage = els.stage;
+    const sheet = stage.parentElement;
+    const viewport = `${window.innerWidth}x${window.innerHeight}|${window.visualViewport ? Math.round(window.visualViewport.height) : ""}`;
+
+    if (!force && state.lockedViewport === viewport && stage.style.height) return;
+
+    // measure the natural (flex) size
+    stage.style.flex = "";
+    stage.style.width = "";
+    stage.style.height = "";
+    const w = Math.round(stage.clientWidth);
+    let h = Math.round(stage.clientHeight);
+
+    // cap at the viewport so the sheet never has to scroll
+    // (use scrollHeight: overflow is clipped, not scrolled)
+    const maxStage = Math.floor(
+        window.innerHeight - (sheet.scrollHeight - stage.offsetHeight) - 1
+    );
+    if (maxStage > 80 && h > maxStage) h = maxStage;
+
+    stage.style.flex = "0 0 auto";
+    stage.style.width = `${w}px`;
+    stage.style.height = `${h}px`;
+    state.lockedViewport = viewport;
 }
 
 /*----------------------------------------------------------
@@ -232,6 +275,8 @@ export function openHelix() {
 
     lastFocus = document.activeElement;
     els.root.hidden = false;
+    render();            // fill the readout first...
+    lockStageSize(true); // ...so the locked size accounts for it
     document.documentElement.classList.add("helixOpen");
     const app = document.getElementById("app");
     if (app) app.inert = true;
@@ -284,8 +329,8 @@ function queueRender() {
 }
 
 function computeLayout() {
-    const w = Math.max(240, els.stage.clientWidth || 320);
-    const h = Math.max(240, els.stage.clientHeight || 320);
+    const w = Math.max(120, els.stage.clientWidth || 320);
+    const h = Math.max(120, els.stage.clientHeight || 320);
     const vertical = w < h * 1.05;
 
     // Space reserved on each side of the helix for labelled turning points
@@ -422,7 +467,8 @@ function render() {
     const style = (r) => {
         const f = r.past ? PAST_OPACITY : 1;
         if (r.strand === "b") {
-            return { stroke: "#8fa4c9", width: r.front ? 1.9 : 1.2, opacity: (r.front ? 0.42 : 0.22) * (r.past ? 0.7 : 1) };
+            // the Moon's strand: soft silver-blue
+            return { stroke: "#c3d3f2", width: r.front ? 2.2 : 1.4, opacity: (r.front ? 0.62 : 0.34) * (r.past ? 0.5 : 1) };
         }
         return { stroke: SEASON_COLOR[r.season], width: r.front ? 3.6 : 2.2, opacity: (r.front ? 1 : 0.55) * f };
     };
@@ -435,9 +481,9 @@ function render() {
         }
     }
 
-    /* Moons: tiny beads on the bright strand */
+    /* New / full moons: tiny beads on the Moon's strand */
     const moonBeads = state.moons.map(m => {
-        const p = pointAt(L, m.pos, mainWarmth(m.pos));
+        const p = pointAt(L, m.pos, -mainWarmth(m.pos));
         const o = m.pos < 0 ? 0.55 : 0.95;
         return m.type === "full"
             ? `<circle cx="${fmt(p.x)}" cy="${fmt(p.y)}" r="2.6" fill="#eef3ff" opacity="${o}"><title>Full Moon</title></circle>`
@@ -502,11 +548,24 @@ function render() {
     parts.push(labelParts.join(""));
 
     /* Scrub guide + handle (moved without a full re-render) */
-    parts.push(`<g class="helixScrub" id="helixScrub" visibility="hidden">
-        <line class="helixGuide" id="helixGuide"/>
-        <circle r="8" class="helixHandleRing" id="helixHandleRing"/>
-        <circle r="5" class="helixHandle" id="helixHandle"/>
-    </g>`);
+    parts.push(`
+        <defs>
+            <filter id="helixMoonGlow" x="-150%" y="-150%" width="400%" height="400%">
+                <feGaussianBlur stdDeviation="3.5"/>
+            </filter>
+            <clipPath id="helixMoonClip"><circle r="${MOON_R}"/></clipPath>
+        </defs>
+        <g class="helixMoonMarker" id="helixMoonMarker" aria-hidden="true">
+            <circle r="${MOON_R + 5}" class="helixMoonHalo" filter="url(#helixMoonGlow)"/>
+            <circle r="${MOON_R}" class="helixMoonDark"/>
+            <path id="helixMoonLit" class="helixMoonLit" clip-path="url(#helixMoonClip)"/>
+            <circle r="${MOON_R}" class="helixMoonRim"/>
+        </g>
+        <g class="helixScrub" id="helixScrub" opacity="0">
+            <line class="helixGuide" id="helixGuide"/>
+            <circle r="8" class="helixHandleRing" id="helixHandleRing"/>
+            <circle r="5" class="helixHandle" id="helixHandle"/>
+        </g>`);
 
     /* You are here */
     const me = pointAt(L, 0, mainWarmth(0));
@@ -531,6 +590,7 @@ function render() {
         return !eventBoxes.some(e => b.x0 < e.x1 && b.x1 > e.x0 && b.y0 < e.y1 && b.y1 > e.y0);
     };
     const pick = candidates.find(fits) || candidates[0];
+    L.pillSide = L.vertical ? Math.sign(pick.dx) || 1 : Math.sign(pick.dy) || -1;
     const px = Math.min(L.w - 4 - pillW / 2, Math.max(4 + pillW / 2, me.x + pick.dx));
     const py = Math.min(L.h - 4 - pillH / 2, Math.max(4 + pillH / 2, me.y + pick.dy));
     parts.push(`
@@ -540,6 +600,7 @@ function render() {
             <circle cx="${fmt(me.x)}" cy="${fmt(me.y)}" r="6.5" class="helixDot"/>
             <rect x="${fmt(px - pillW / 2)}" y="${fmt(py - pillH / 2)}" width="${pillW}" height="${pillH}" rx="12" class="helixPill"/>
             <text x="${fmt(px)}" y="${fmt(py + 0.5)}" text-anchor="middle" dominant-baseline="central" class="helixPillText">You are here</text>
+            <text id="helixSunTag" class="helixSunTag" text-anchor="middle"></text>
         </g>`);
 
     svg.innerHTML = parts.join("");
@@ -580,11 +641,11 @@ function updateScrub() {
 
     // Handle
     if (d === 0) {
-        els.scrub.setAttribute("visibility", "hidden");
+        els.scrub.setAttribute("opacity", "0");   // always rendered: only opacity changes
     } else {
         const p = pointAt(L, d, mainWarmth(d));
         const season = seasonAtPos(d);
-        els.scrub.setAttribute("visibility", "visible");
+        els.scrub.setAttribute("opacity", "1");
         els.handle.setAttribute("cx", fmt(p.x));
         els.handle.setAttribute("cy", fmt(p.y));
         els.handle.setAttribute("fill", SEASON_COLOR[season]);
@@ -597,6 +658,37 @@ function updateScrub() {
         els.guide.setAttribute("x2", fmt(g.x2));
         els.guide.setAttribute("y1", fmt(g.y1));
         els.guide.setAttribute("y2", fmt(g.y2));
+    }
+
+    // Sun tag: names the Sun marker at the selected date (the scrub
+    // handle, or the glowing today dot). "You are here" stays on today.
+    const sunTag = els.svg.querySelector("#helixSunTag");
+    if (sunTag) {
+        const sun = pointAt(L, d, mainWarmth(d));
+        // put the word on the side of the Sun dot opposite the "You are here"
+        // pill (at today) and away from the helix centre line
+        const side = d === 0 ? -(L.pillSide || 1) : (Math.sign((L.vertical ? sun.x : sun.y) - L.c) || 1);
+        if (L.vertical) {
+            sunTag.setAttribute("x", fmt(sun.x + side * 15));
+            sunTag.setAttribute("y", fmt(sun.y));
+            sunTag.setAttribute("text-anchor", side > 0 ? "start" : "end");
+            sunTag.setAttribute("dominant-baseline", "central");
+        } else {
+            sunTag.setAttribute("x", fmt(sun.x));
+            sunTag.setAttribute("y", fmt(sun.y + side * 24));
+            sunTag.setAttribute("text-anchor", "middle");
+            sunTag.setAttribute("dominant-baseline", "central");
+        }
+        sunTag.textContent = "Sun";
+    }
+
+    // Moon marker on the Moon strand, at the same date
+    const moonMarker = els.svg.querySelector("#helixMoonMarker");
+    if (moonMarker) {
+        const mp = pointAt(L, d, -mainWarmth(d));
+        moonMarker.setAttribute("transform", `translate(${fmt(mp.x)} ${fmt(mp.y)})`);
+        const shape = moonPhaseShape(date, state.hemisphere);
+        els.svg.querySelector("#helixMoonLit").setAttribute("d", moonLitPath(MOON_R, shape.lit, shape.litSide));
     }
 
     // Readout
@@ -617,19 +709,22 @@ function updateScrub() {
         <span class="helixMuted">${hemi === "south" ? "Southern" : "Northern"} Hemisphere</span>`;
     els.next.innerHTML = `Next: ${turningPointEmoji(next.kind, hemi)} ${turningPointName(next.kind, hemi)} ·
         ${daysToNext <= 0 ? "today" : `in ${plural(daysToNext, "day")}`}
-        <span class="helixMuted">(${next.date.toLocaleString(undefined, {
-            month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
-        })})</span>`;
+        <span class="helixMuted">(<span class="helixNextDate">${next.date.toLocaleDateString(undefined, {
+            month: "short", day: "numeric"
+        })}</span><span class="helixNextTime">, ${next.date.toLocaleTimeString(undefined, {
+            hour: "numeric", minute: "2-digit"
+        })}</span>)</span>`;
     const moon = moonInfo(date);
     els.moon.textContent = `${moon.emoji} ${moon.name} · ${Math.round(moon.lit * 100)}% lit`;
 
     els.svg.setAttribute("aria-valuenow", String(d));
     els.svg.setAttribute("aria-valuetext", `${els.date.textContent}, ${els.when.textContent}`);
-    els.today.disabled = d === 0;
+    els.today.classList.toggle("isInactive", d === 0);
+    els.today.setAttribute("aria-disabled", String(d === 0));
 }
 
 function axisCoord(e) {
-    const rect = els.svg.getBoundingClientRect();
+    const rect = state.pointerRect || els.svg.getBoundingClientRect();
     return state.layout.vertical ? e.clientY - rect.top : e.clientX - rect.left;
 }
 
@@ -645,6 +740,7 @@ function wireScrubbing() {
     svg.addEventListener("pointerdown", (e) => {
         if (e.button != null && e.button > 0) return;
         state.dragging = true;
+        state.pointerRect = svg.getBoundingClientRect();   // fixed for the whole drag
         try { svg.setPointerCapture(e.pointerId); } catch { /* ignore */ }
         svg.classList.add("isScrubbing");
         scrubTo(e);
@@ -655,6 +751,7 @@ function wireScrubbing() {
     const stop = (e) => {
         if (!state.dragging) return;
         state.dragging = false;
+        state.pointerRect = null;
         svg.classList.remove("isScrubbing");
         try { svg.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
     };
@@ -662,6 +759,7 @@ function wireScrubbing() {
     svg.addEventListener("pointercancel", stop);
     svg.addEventListener("lostpointercapture", () => {
         state.dragging = false;
+        state.pointerRect = null;
         svg.classList.remove("isScrubbing");
     });
 
