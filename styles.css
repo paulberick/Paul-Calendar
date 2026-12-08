@@ -71,7 +71,6 @@ HEADER
 
 }
 
-
 .currentTime{
 
     margin-top:6px;
@@ -838,7 +837,6 @@ MOBILE
 
 }
 
-
 /*==========================================
 SKY VAULT
 ==========================================*/
@@ -850,8 +848,6 @@ SKY VAULT
     padding:24px;
 
 }
-
-
 
 .skyVaultHeader{
 
@@ -1497,7 +1493,6 @@ WOO — TAROT FACE AND REVERSALS
     vertical-align:middle;
 }
 
-
 /*==================================================
 PATH VISUALIZER BUTTON + SOLAR YEAR HELIX
 ==================================================*/
@@ -1649,70 +1644,11 @@ html.helixOpen body{
     transform:none;
 }
 
-.helixControls{
-    display:flex;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:8px 14px;
-}
-
-.helixToggle{
-    display:inline-flex;
-    padding:3px;
-    border-radius:999px;
-    background:rgba(8,14,28,.6);
-    border:1px solid rgba(138,184,255,.25);
-}
-
-.helixToggle button{
-    padding:8px 16px;
-    font-size:.85rem;
-    font-weight:600;
-    color:#93a3bf;
-    background:transparent;
-    border-radius:999px;
-    box-shadow:none;
-}
-
-.helixToggle button:hover{
-    background:rgba(138,184,255,.12);
-    transform:none;
-}
-
-.helixToggle button[aria-pressed="true"]{
-    color:#0b1220;
-    background:linear-gradient(180deg,#ffe38d,#e8c566);
-}
-
-.helixToggle button:focus-visible,
 .helixToday:focus-visible,
 .helixClose:focus-visible,
-.helixReset:focus-visible,
 .helixSvg:focus-visible{
     outline:2px solid #8ab8ff;
     outline-offset:2px;
-}
-
-.helixSource{
-    font-size:.78rem;
-    color:#93a3bf;
-}
-
-.helixReset{
-    padding:0;
-    font-size:inherit;
-    font-weight:500;
-    color:#d9c98f;
-    background:none;
-    box-shadow:none;
-    border-radius:0;
-    text-decoration:underline;
-    text-underline-offset:3px;
-}
-
-.helixReset:hover{
-    background:none;
-    transform:none;
 }
 
 .helixStage{
@@ -2025,9 +1961,6 @@ html.helixOpen body{
    changing dates while scrubbing can never reflow the layout. */
 .helixSheet,
 .helixReadout,
-.helixControls{
-    font-variant-numeric:tabular-nums;
-}
 
 .helixReadout{
     flex-direction:column;
@@ -2041,13 +1974,6 @@ html.helixOpen body{
 .helixSeason,
 .helixNext,
 .helixMoon,
-.helixSource{
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    line-height:1.35;
-}
-
 
 .helixToday.isInactive{
     opacity:.4;

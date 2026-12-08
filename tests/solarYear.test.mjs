@@ -122,8 +122,9 @@ ok("latitude: -33.9 south, 39.96 north, 0 north, junk null",
     hemisphereFromLatitude(null) === null);
 
 const pick = a => JSON.stringify(chooseHemisphere(a));
-ok("override beats everything", pick({ override: "south", latitude: 40, timeZone: "America/New_York" }) ===
-    '{"hemisphere":"south","source":"manual"}');
+ok("a saved/stale override is ignored (no manual mode)",
+    pick({ override: "south", latitude: 40, timeZone: "America/New_York" }) === '{"hemisphere":"north","source":"location"}' &&
+    pick({ override: "north", timeZone: "Australia/Sydney" }) === '{"hemisphere":"south","source":"timezone"}');
 ok("latitude beats time zone", pick({ latitude: -34, timeZone: "America/New_York" }) ===
     '{"hemisphere":"south","source":"location"}');
 ok("time zone used without latitude", pick({ timeZone: "Australia/Sydney" }) ===
