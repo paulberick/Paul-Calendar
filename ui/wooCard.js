@@ -195,7 +195,7 @@ function formHtml(p) {
                value="${escapeHtml(p ? [p.city.name, p.city.admin, p.city.country].filter(Boolean).join(", ") : "")}">
         <ul id="wooCityList" class="wooCityList" role="listbox" hidden></ul>
         <div class="wooCityStatus" id="wooCityStatus" aria-live="polite"></div>
-        <div class="wooCredit">City data © GeoNames, CC BY 4.0</div>
+        <div class="wooCredit">City data © GeoNames, CC BY 4.0 · Saved only on this device · <a href="privacy.html">Privacy</a></div>
     </div>
 
     <div class="wooFormActions">

@@ -2034,3 +2034,22 @@ html.helixOpen body{
     stroke-width:3px;
     stroke-linejoin:round;
 }
+
+/*==================================================
+FOOTER — PRIVACY LINK
+==================================================*/
+.appFooter{
+    text-align:center;
+    padding:6px 0 22px;
+    font-size:0.7rem;
+}
+.appFooter a,
+.wooCredit a{
+    color:#7f8fab;
+    text-decoration:none;
+}
+.appFooter a:hover,
+.wooCredit a:hover{
+    color:#e8c66a;
+    text-decoration:underline;
+}

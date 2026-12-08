@@ -157,8 +157,10 @@ function writeCachedCity(label, lat, lon) {
 export async function reverseGeocodeCity(latitude, longitude) {
     const url =
         "https://api.bigdatacloud.net/data/reverse-geocode-client" +
-        `?latitude=${encodeURIComponent(latitude)}` +
-        `&longitude=${encodeURIComponent(longitude)}` +
+        // Rounded to ~1 km: enough for a city name, and it keeps the
+        // shared position approximate (see privacy.html).
+        `?latitude=${encodeURIComponent(Number(latitude).toFixed(2))}` +
+        `&longitude=${encodeURIComponent(Number(longitude).toFixed(2))}` +
         "&localityLanguage=en";
 
     const response = await fetch(url);

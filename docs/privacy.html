@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paulmanac · Privacy Policy</title>
+<meta name="description" content="Privacy policy for the Paulmanac app.">
+<meta name="theme-color" content="#0F1830">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #eef3ff;
+    background: radial-gradient(circle at top, #24385f 0%, #12203a 38%, #0a1222 100%) fixed;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 720px;
+    margin: 32px auto;
+    padding: 28px 24px 36px;
+    background: rgba(15, 24, 48, 0.82);
+    border: 1px solid rgba(232, 198, 106, 0.22);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; color: #e8c66a; font-weight: 700; letter-spacing: 0.01em; }
+  h2 { margin: 28px 0 8px; font-size: 1.05rem; color: #9fc3ff; font-weight: 600; }
+  p, li { color: #d6def0; font-size: 0.97rem; }
+  ul { padding-left: 1.2em; }
+  li { margin: 4px 0; }
+  a { color: #e8c66a; }
+  .updated { color: #8fa0bf; font-size: 0.85rem; margin: 0 0 18px; }
+  .back { display: inline-block; margin-top: 26px; text-decoration: none; padding: 8px 14px;
+          border: 1px solid rgba(232, 198, 106, 0.4); border-radius: 999px; }
+  code { font-size: 0.88em; color: #cfe0ff; }
+  @media (max-width: 760px) { main { margin: 0; border-radius: 0; border: 0; min-height: 100vh; box-sizing: border-box; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Paulmanac Privacy Policy</h1>
+  <p class="updated">Last updated: December 8, 2026</p>
+
+  <p>Paulmanac is a free almanac app (on the web at
+  <a href="https://paulberick.github.io/Paul-Calendar/">paulberick.github.io/Paul-Calendar</a>
+  and as an Android app). It has no accounts, no ads, no analytics, and no tracking.
+  The developer does not run a server and does not receive any of your data.</p>
+
+  <h2>What stays on your device</h2>
+  <ul>
+    <li><strong>Birth details for the Woo card</strong> (birth date, time, and birth city), if you choose to enter them.
+      They are saved only in your device's local storage and are used on the device to calculate your readings.
+      The city search uses a city list that ships with the app, so typing a city sends nothing anywhere.</li>
+    <li><strong>Preferences and small bits of state</strong>, such as whether the Woo card is revealed, your current tarot draw,
+      and the last city name shown on the sky map.</li>
+    <li>An offline copy of the app's own files, so it keeps working without a connection.</li>
+  </ul>
+  <p>You can delete your birth details at any time with <em>Edit birth details › Forget my details</em> on the Woo card.
+  You can remove everything by clearing the app's storage (Android: Settings › Apps › Paulmanac › Storage › Clear storage),
+  clearing site data in your browser, or uninstalling the app.</p>
+
+  <h2>Location</h2>
+  <ul>
+    <li>The sky map can use your device location to draw the sky over where you are. Your phone or browser asks
+      for permission first, and the app works without it (it falls back to a default location).</li>
+    <li>If you allow location, the position is used on the device to draw the sky and to pick the Northern or
+      Southern Hemisphere for the Solar Year Helix. The helix never asks for permission itself; it only uses
+      location if you already allowed it.</li>
+    <li>To label the sky map with a city name, the app sends approximate coordinates (rounded to about 1&nbsp;km)
+      to the free reverse-geocoding service <a href="https://www.bigdatacloud.com/privacy-policy">BigDataCloud</a>,
+      which returns the city name. Nothing else is sent with that request. If you don't allow location, this never happens.</li>
+  </ul>
+
+  <h2>Third-party services</h2>
+  <ul>
+    <li><strong>GitHub Pages</strong> hosts the app. Like any web host, GitHub may log standard request data such as
+      IP address and browser type when the app's files are downloaded. See the
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</li>
+    <li><strong>Google Fonts</strong> supplies the Inter typeface, so your device downloads the font from Google's servers.
+      See the <a href="https://developers.google.com/fonts/faq/privacy">Google Fonts privacy FAQ</a>.</li>
+    <li><strong>BigDataCloud</strong>, only for the optional sky-map city label described above.</li>
+  </ul>
+  <p>The Android app opens the web app in Chrome (or your default browser engine) as a Trusted Web Activity,
+  so your browser's own privacy settings also apply.</p>
+
+  <h2>What we don't do</h2>
+  <ul>
+    <li>No sign-up or account.</li>
+    <li>No analytics, advertising, or tracking SDKs.</li>
+    <li>No selling or sharing of personal data.</li>
+    <li>No collection of contacts, photos, files, or messages.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Paulmanac is not directed at children under 13.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the updated version will be posted on this page with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or requests: open an issue at
+  <a href="https://github.com/paulberick/Paul-Calendar/issues">github.com/paulberick/Paul-Calendar/issues</a>.</p>
+
+  <a class="back" href="./">← Back to Paulmanac</a>
+</main>
+</body>
+</html>
